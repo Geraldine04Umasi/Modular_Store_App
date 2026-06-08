@@ -7,10 +7,12 @@ import androidx.compose.runtime.Composable
 @Composable
 fun AppToolbar(
     title: String,
+    navigationIcon: @Composable () -> Unit = {},
     actions: @Composable () -> Unit = {}
 ) {
     TopAppBar(
-        title = { Text(title) },
-        actions = { actions() }
+        title          = { Text(title) },
+        navigationIcon = navigationIcon,
+        actions        = { actions() }
     )
 }

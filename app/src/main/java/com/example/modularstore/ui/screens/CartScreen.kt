@@ -4,33 +4,44 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.modularstore.model.Product
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavController
 import com.example.modularstore.ui.components.AppButton
 import com.example.modularstore.ui.components.AppToolbar
+import com.example.modularstore.viewmodel.ProductViewModel
 
 @Composable
 fun CartScreen(
-    cart: List<Product>,
-    onRemoveFromCart: (Product) -> Unit
+    navController: NavController,
+    productViewModel: ProductViewModel
 ) {
+    val cart by productViewModel.cart.collectAsStateWithLifecycle()
     val total = cart.sumOf { it.price }
 
     Column {
-        AppToolbar(title = "Carrito")
+        AppToolbar(
+            title = "Carrito",
+            navigationIcon = {
+                IconButton(onClick = { navController.popBackStack() }) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+                }
+            }
+        )
 
         if (cart.isEmpty()) {
             Box(
-                modifier = Modifier.fillMaxSize(),
+                modifier         = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "Tu carrito está vacío.",
+                    text  = "Tu carrito está vacío.",
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
                 )
@@ -38,33 +49,30 @@ fun CartScreen(
         } else {
             Column(modifier = Modifier.fillMaxSize()) {
                 LazyColumn(modifier = Modifier.weight(1f)) {
-                    items(cart) { product ->
+                    items(cart, key = { it.id.toString() + System.nanoTime() }) { product ->
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 12.dp, vertical = 4.dp)
                         ) {
                             Row(
-                                modifier = Modifier
+                                modifier              = Modifier
                                     .fillMaxWidth()
                                     .padding(12.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
+                                verticalAlignment     = Alignment.CenterVertically
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
+                                    Text(product.name, style = MaterialTheme.typography.titleMedium)
                                     Text(
-                                        text = product.name,
-                                        style = MaterialTheme.typography.titleMedium
-                                    )
-                                    Text(
-                                        text = "$${product.price}",
+                                        text  = "$${String.format("%.2f", product.price)}",
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.primary
                                     )
                                 }
-                                IconButton(onClick = { onRemoveFromCart(product) }) {
+                                IconButton(onClick = { productViewModel.removeFromCart(product) }) {
                                     Icon(
-                                        imageVector = Icons.Default.Delete,
+                                        Icons.Default.Delete,
                                         contentDescription = "Eliminar",
                                         tint = MaterialTheme.colorScheme.error
                                     )
@@ -76,28 +84,25 @@ fun CartScreen(
 
                 HorizontalDivider(modifier = Modifier.padding(horizontal = 12.dp))
                 Row(
-                    modifier = Modifier
+                    modifier              = Modifier
                         .fillMaxWidth()
                         .padding(16.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment     = Alignment.CenterVertically
                 ) {
+                    Text("Total:", style = MaterialTheme.typography.titleLarge)
                     Text(
-                        text = "Total:",
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                    Text(
-                        text = "$${String.format("%.2f", total)}",
+                        text  = "$${String.format("%.2f", total)}",
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
                 AppButton(
-                    text = "Proceder al pago",
+                    text     = "Proceder al pago",
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 8.dp),
-                    onClick = { /* TODO: checkout */ }
+                    onClick  = { /* TODO: checkout */ }
                 )
             }
         }
